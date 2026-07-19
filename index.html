@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pramya Surapaneni — Hardware · ECE + CS @ Duke</title>
+  <meta name="description" content="Pramya Surapaneni — hardware & embedded engineer in training. ECE + CS at Duke University. Firmware, PCBs, and machine learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600;1,9..144,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Interactive circuit-trace background: a spotlight follows the cursor
+       across the whole page, revealing the board underneath. Fades in as
+       the hero's realistic 3D PCB fades out, so there's always one live
+       circuit on screen. -->
+  <canvas id="bg-circuit"></canvas>
+
+  <!-- 3D PCB scene (hero only — fades out on scroll) -->
+  <canvas id="bg-3d"></canvas>
+
+  <!-- Projected hotspot markers for the 3D board -->
+  <div id="pcb-markers" aria-hidden="true"></div>
+
+  <!-- Ambient violet washes -->
+  <div class="blob blob-a" aria-hidden="true"></div>
+  <div class="blob blob-b" aria-hidden="true"></div>
+
+  <!-- Custom cursor -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- 3D component probe tooltip -->
+  <div id="pcb-tip" aria-hidden="true"></div>
+
+  <!-- Signal rail: the page-long trace that fills as you scroll -->
+  <aside id="signal-rail" aria-hidden="true">
+    <div class="rail-track"></div>
+    <div class="rail-fill"></div>
+    <div class="rail-pulse"></div>
+    <div class="rail-vias">
+      <span class="rail-via" data-target="about"><i></i>01</span>
+      <span class="rail-via" data-target="experience"><i></i>02</span>
+      <span class="rail-via" data-target="projects"><i></i>03</span>
+      <span class="rail-via" data-target="skills"><i></i>04</span>
+      <span class="rail-via" data-target="publications"><i></i>05</span>
+      <span class="rail-via" data-target="contact"><i></i>TX</span>
+    </div>
+  </aside>
+
+  <!-- Scroll progress bar -->
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#home" class="nav-logo">Pramya<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#home" class="nav-link active">Home</a></li>
+      <li><a href="#about" class="nav-link">About</a></li>
+      <li><a href="#experience" class="nav-link">Experience</a></li>
+      <li><a href="#projects" class="nav-link">Projects</a></li>
+      <li><a href="#skills" class="nav-link">Skills</a></li>
+      <li><a href="#publications" class="nav-link">Publications</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+    <button class="nav-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="hero-eyebrow" data-reveal>ECE + CS @ Duke · Hardware & Embedded</p>
+        <h1 class="hero-name">
+          <span class="split-line">Pramya</span>
+          <span class="split-line hero-name-accent">Surapaneni</span>
+        </h1>
+        <div class="hero-role-line" data-reveal>
+          <span>I build</span>
+          <span class="role-flip">
+            <span class="role-word is-active">boards that boot</span>
+            <span class="role-word">firmware that ships</span>
+            <span class="role-word">models that predict</span>
+            <span class="role-word">systems that move</span>
+          </span>
+        </div>
+        <p class="hero-sub" data-reveal>I work the layer where software touches the physical world: PCBs, firmware, sensors, and the ML that makes sense of them.</p>
+        <div class="hero-cta" data-reveal>
+          <a href="#projects" class="btn-primary" data-magnetic>View My Work</a>
+          <a href="#contact" class="btn-secondary" data-magnetic>Get in Touch</a>
+        </div>
+        <div class="hero-social" data-reveal>
+          <a href="https://github.com/pramya-surap" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/pramya-surapaneni" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+          <a href="mailto:pramya.surapaneni@duke.edu" aria-label="Email">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </a>
+        </div>
+        <div class="boot-log depth-card" data-reveal>
+          <div class="boot-head">
+            <span class="boot-dot"></span><span class="boot-dot"></span><span class="boot-dot"></span>
+            <span class="boot-title">pramya — serial console · 115200 baud</span>
+          </div>
+          <pre id="boot-text" aria-live="polite"></pre>
+        </div>
+      </div>
+      <div class="hero-board-hint" data-reveal>
+        <span class="hint-marker"></span>
+        <span>The gold markers on the board are interactive — select one to explore.</span>
+      </div>
+    </div>
+    <a href="#about" class="scroll-hint" aria-label="Scroll down">
+      <span>scroll</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </a>
+  </section>
+  <!-- ABOUT -->
+  <section id="about" data-num="01">
+    <div class="section-inner">
+      <div class="section-header" data-reveal>
+        <span class="section-tag">SEC 01 // BOOT SEQUENCE</span>
+        <h2>A bit <em>about</em> me</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p data-reveal>I'm a <strong>Duke University</strong> student pursuing a B.S.E. in Electrical & Computer Engineering and a B.S. in Computer Science (Class of 2029). I'm happiest at the hardware–software boundary: <strong>designing circuits, writing firmware, and bringing boards to life</strong> — then layering ML on top when the data starts flowing.</p>
+          <p data-reveal>Right now I'm a <strong>Software Development Engineer Intern at Siemens Healthineers</strong>, improving fault detection on the Atellica clinical analyzer platform. Before that I architected AI drive-thru hardware on <strong>Raspberry Pi Compute and NXP i.MX</strong> at Serv Technologies, built churn-prediction ML at Hayha Bots, and designed, printed, and shipped an <strong>ESP32 LED pacing system</strong> that Duke Track & Field actually trains with.</p>
+          <p data-reveal>I've co-authored <strong>three publications</strong> on neural network–based tsunami and ocean wave simulation, and presented that research at conferences including <strong>MIT's Undergraduate Research Technology Conference</strong> (twice), <strong>OCEANS</strong> in Halifax and the Gulf Coast, the <strong>Joint Mathematics Meetings</strong> in San Francisco, and <strong>IEEE UMaine</strong>, among others. I'm also a <strong>National Merit Finalist and Scholar</strong> (PSAT: 1520/1520).</p>
+          <p data-reveal>Outside of research and hardware, I choreograph Bollywood fusion dance, play tennis and pickleball, and follow a competitive fantasy football league.</p>
+        </div>
+        <div class="about-visual" data-reveal>
+          <p class="fig-cap">Figure 1-1 · what I'm made of — layer stack (scroll to delaminate)</p>
+          <div class="stack-scene" id="stack-scene">
+            <div class="layer-stack" id="layer-stack">
+              <div class="layer" data-l="4" style="--i:4"><span class="layer-id">L5 · SILK</span></div>
+              <div class="layer" data-l="3" style="--i:3"><span class="layer-id">L4 · CU</span></div>
+              <div class="layer" data-l="2" style="--i:2"><span class="layer-id">CORE · FR4</span></div>
+              <div class="layer" data-l="1" style="--i:1"><span class="layer-id">L2 · CU</span></div>
+              <div class="layer" data-l="0" style="--i:0"><span class="layer-id">L1 · MASK</span></div>
+            </div>
+          </div>
+          <ul class="stack-legend">
+            <li data-l="4"><i></i><strong>Silkscreen</strong> — the personality: dance choreography, pickleball, fantasy football</li>
+            <li data-l="3"><i></i><strong>Top copper</strong> — machine learning: XGBoost, NLP, 3 tsunami papers</li>
+            <li data-l="2"><i></i><strong>FR4 core</strong> — Duke ECE + CS '29, the substrate it's all built on</li>
+            <li data-l="1"><i></i><strong>Bottom copper</strong> — firmware: C/C++ on ESP32, BLE, real-time control</li>
+            <li data-l="0"><i></i><strong>Solder mask</strong> — circuit design: schematics, power, board bring-up</li>
+          </ul>
+        </div>
+      </div>
+      <div class="about-stats depth-card" data-ref="U0" data-reveal>
+        <div class="stat">
+          <span class="stat-num" data-count="3">0</span>
+          <span class="stat-label">Published Papers</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="1560">0</span>
+          <span class="stat-label">SAT Score</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="1520">0</span>
+          <span class="stat-label">PSAT Score</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">ECE + CS</span>
+          <span class="stat-label">Double Major</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">Duke '29</span>
+          <span class="stat-label">Durham, NC</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">Nat'l Merit</span>
+          <span class="stat-label">Finalist & Scholar</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" data-num="02">
+    <div class="section-inner">
+      <div class="section-header" data-reveal>
+        <span class="section-tag">SEC 02 // SIGNAL CHAIN</span>
+        <h2>Where I've <em>worked</em></h2>
+      </div>
+      <div class="exp-stack">
+
+        <div class="exp-card depth-card" data-ref="U1">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Siemens Healthineers</h3>
+              <p class="exp-role">Software Development Engineer Intern</p>
+            </div>
+            <span class="exp-date">May 2026 – Present · Tarrytown, NY</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Developed a C# enhancement for the Atellica IMT Sample Port Drain AutoCheck, replacing pressure sensor–based validation with CH dilution arm level-sensing logic to improve fault detection robustness</li>
+            <li>Engineered diagnostic algorithms using level-sense feedback to distinguish IMT diluent delivery faults, drainage failures, and pressure-sensor false positives</li>
+            <li>Eliminated a failure mode behind 22.3% of historical AutoCheck failures, improving analyzer uptime</li>
+          </ul>
+          <div class="exp-tags"><span>C#</span><span>Sensors</span><span>Diagnostics</span><span>Medical Devices</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U2">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">CANDOR</h3>
+              <p class="exp-role">Software Engineer</p>
+            </div>
+            <span class="exp-date">Sept 2025 – Present · Durham, NC</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Built an MVP mobile app to sync real-time inventory across 300+ products, enabling in-app browsing and in-store pickup</li>
+            <li>Implemented a sustainability tracking system for logging jar and container refills and visualizing cumulative environmental impact, establishing a scalable data model for future features like digital loyalty rewards</li>
+            <li>Reduced in-store operational overhead by 70% by automating inventory visibility and order intake, improving staff efficiency</li>
+          </ul>
+          <div class="exp-tags"><span>Firebase</span><span>Mobile</span><span>Backend APIs</span><span>Databases</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U3">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Serv Technologies</h3>
+              <p class="exp-role">Hardware Engineer</p>
+            </div>
+            <span class="exp-date">Jan 2026 – May 2026 · Lincroft, NJ</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Architected a scalable AI drive-thru platform with passive audio bridge hardware streaming real-time audio to centralized GPU-backed ASR, NLU, and TTS services</li>
+            <li>Designed a vehicle session management system syncing license plate recognition with live audio, enabling 34% more accurate vehicle-to-order association</li>
+            <li>Built embedded platforms on Raspberry Pi Compute and NXP i.MX system-on-modules with PoE networking and industrial audio interfaces</li>
+          </ul>
+          <div class="exp-tags"><span>Embedded</span><span>Raspberry Pi</span><span>NXP i.MX</span><span>PoE</span><span>ASR/NLU/TTS</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U4">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Hayha Bots</h3>
+              <p class="exp-role">Data Analyst</p>
+            </div>
+            <span class="exp-date">Jan 2026 – May 2026 · Durham, NC</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Built an XGBoost churn prediction model with threshold tuning achieving 86% accuracy and 88% ROC-AUC, flagging 79% of at-risk users before cancellation across 8,500+ subscribers</li>
+            <li>Engineered a dynamic churn pipeline using Exponential Moving Averages and lifecycle segmentation — 2× improvement over random baseline for 90-day churn</li>
+            <li>Ran NLP sentiment analysis on Discord chat data with RoBERTa and VADER, uncovering the 7 dominant pain-point themes driving cancellations</li>
+          </ul>
+          <div class="exp-tags"><span>Python</span><span>XGBoost</span><span>NLP</span><span>RoBERTa</span><span>VADER</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U5">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Duke Track & Field Team</h3>
+              <p class="exp-role">Hardware & Software Engineer</p>
+            </div>
+            <span class="exp-date">Aug 2025 – May 2026 · Durham, NC</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Engineered an embedded LED pacing system with ESP32 and C++ firmware, delivering real-time configurable visual pacing cues for training and competition</li>
+            <li>Developed a BLE interface for wireless configuration of pacing profiles, enabling centralized control of multiple athletes from one device</li>
+            <li>Designed and 3D-printed a custom enclosure integrating power, wireless, and LED hardware — validated with a 17% improvement in pace consistency</li>
+          </ul>
+          <div class="exp-tags"><span>ESP32</span><span>C++</span><span>BLE</span><span>Power</span><span>3D Printing</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U6">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Hudson River Foundation</h3>
+              <p class="exp-role">Software Engineer</p>
+            </div>
+            <span class="exp-date">Jan 2024 – Jun 2025 · Lincroft, NJ</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Designed and deployed an OCR-powered database system to extract, normalize, and store metadata (abstracts, DOIs, authors) from 1,000+ academic research papers, enabling scalable ingestion and research data management</li>
+            <li>Automated research metadata ingestion to replace Excel-based workflows, reducing manual entry time by 90%</li>
+            <li>Optimized database indexing and retrieval pipelines, improving data access speed by 82% for researchers and partners</li>
+          </ul>
+          <div class="exp-tags"><span>Python</span><span>OCR</span><span>Databases</span><span>Information Retrieval</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U7">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">iCIMS</h3>
+              <p class="exp-role">Software Engineer Intern</p>
+            </div>
+            <span class="exp-date">Sept 2024 – Jan 2025 · Holmdel, NJ</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Developed and deployed production platform features including a location-based search bar and "Submit to Workflow" functionality, improving usability and scalability by 32% for thousands of recruiters</li>
+            <li>Improved recruiter efficiency by 47%, reducing friction in candidate discovery and submission workflows across the platform</li>
+            <li>Led migration efforts from legacy iCIMS systems to the new workflow platform, streamlining processes across teams</li>
+          </ul>
+          <div class="exp-tags"><span>Search</span><span>Platform Engineering</span><span>Migration</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U8">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">180 Degrees Consulting</h3>
+              <p class="exp-role">Internal Strategist & Outreach Coordinator</p>
+            </div>
+            <span class="exp-date">Durham, NC</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Designed a 4-week New Member Education program, turning onboarding into a structured mentorship pipeline that improved consultant preparedness by 34%</li>
+            <li>Led internal strategy, coordinating mentorship pairings and skill-building workshops to ensure consistent training quality</li>
+            <li>Sourced and evaluated nonprofit client engagements through targeted outreach, matching organizations with consulting team expertise</li>
+          </ul>
+          <div class="exp-tags"><span>Leadership</span><span>Strategy</span><span>Mentorship</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U9">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Happy + Hale</h3>
+              <p class="exp-role">Consultant, 180 Degrees Consulting</p>
+            </div>
+            <span class="exp-date">Client Engagement · Durham, NC</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Conducted market research and competitive benchmarking to identify customer acquisition and retention opportunities, translating findings into strategic recommendations for business growth</li>
+            <li>Analyzed consumer behavior, industry trends, and operational workflows to develop data-driven initiatives aimed at improving customer engagement and increasing repeat purchases</li>
+            <li>Collaborated with a multidisciplinary consulting team to present actionable marketing and operational strategies to client stakeholders, balancing customer experience with long-term scalability</li>
+          </ul>
+          <div class="exp-tags"><span>Market Research</span><span>Customer Retention</span><span>Strategy</span></div>
+        </div>
+
+        <div class="exp-link" aria-hidden="true">
+          <span class="link-track"></span><span class="link-fill"></span><span class="link-dot"></span>
+        </div>
+
+        <div class="exp-card depth-card" data-ref="U10">
+          <div class="exp-top">
+            <div>
+              <h3 class="exp-company">Parker & Otis</h3>
+              <p class="exp-role">Consultant, 180 Degrees Consulting</p>
+            </div>
+            <span class="exp-date">Client Engagement · Durham, NC</span>
+          </div>
+          <ul class="exp-bullets">
+            <li>Evaluated retail operations, customer purchasing patterns, and competitor positioning to identify opportunities for increasing revenue and enhancing the in-store customer experience</li>
+            <li>Performed qualitative and quantitative analyses to assess business performance, synthesizing findings into strategic recommendations for marketing, merchandising, and customer retention</li>
+            <li>Partnered with a consulting team to develop and present evidence-based growth strategies, leveraging consumer insights and market research to support informed business decision-making</li>
+          </ul>
+          <div class="exp-tags"><span>Retail Analytics</span><span>Merchandising</span><span>Consumer Insights</span></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS — pinned horizontal scroll -->
+  <section id="projects" data-num="03">
+    <div class="projects-pin">
+      <div class="projects-head">
+        <span class="section-tag">SEC 03 // PERIPHERALS</span>
+        <h2>Things I've <em>built</em></h2>
+        <p class="projects-hint">keep scrolling →</p>
+      </div>
+      <div class="projects-track">
+
+        <article class="project-panel" data-ref="P1">
+          <div class="panel-img">
+            <img src="images/track.png" alt="Glowing violet and pink abstract render" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">01</span>
+            <h3>LED Athletic Pacing System</h3>
+            <p>Embedded ESP32 + C++ pacing system for Duke Track & Field with real-time timing control, BLE wireless configuration, and a custom 3D-printed enclosure. Improved athlete pace consistency by 17%.</p>
+            <div class="panel-tags"><span>ESP32</span><span>C++</span><span>BLE</span><span>CAD</span></div>
+            <span class="panel-badge">Deployed · Duke Athletics</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P2">
+          <div class="panel-img">
+            <img src="https://images.unsplash.com/photo-1617791160536-598cf32026fb?w=900&q=80&fm=jpg" alt="3D rendered brain on a lavender background" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">03</span>
+            <h3>Churn Prediction Pipeline</h3>
+            <p>XGBoost model with threshold tuning (86% accuracy, 88% ROC-AUC) plus an EMA-based lifecycle pipeline that identifies 79% of at-risk users before they cancel, across 8,500+ subscribers.</p>
+            <div class="panel-tags"><span>XGBoost</span><span>Python</span><span>Feature Engineering</span></div>
+            <span class="panel-badge">Hayha Bots</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P3">
+          <div class="panel-img">
+            <img src="images/2.gif" alt="Blue 3D wave lines like ocean swells" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">04</span>
+            <h3>Physics-Informed Tsunami Modeling</h3>
+            <p>Applied Physics-Informed Neural Networks and Fourier Neural Operators to accelerate shallow-water equation simulations, benchmarked against the SWASH numerical solver. Published in IEEE and presented at multiple conferences.</p>
+            <div class="panel-tags"><span>PINNs</span><span>Fourier Neural Operators</span><span>TensorFlow</span><span>Numerical PDEs</span></div>
+            <span class="panel-badge">IEEE · 3 Publications</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P4">
+          <div class="panel-img">
+            <img src="images/deer.png" alt="deer detect" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">05</span>
+            <h3>Deer Detection & Warning System</h3>
+            <p>Embedded safety system pairing a Raspberry Pi 4 with a thermal camera to detect deer and trigger Bluetooth speaker warnings. Statistically validated at 11/12 successful detections (91.7%).</p>
+            <div class="panel-tags"><span>Raspberry Pi</span><span>Python</span><span>Thermal Imaging</span><span>Computer Vision</span></div>
+            <span class="panel-badge">Project Lead</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P5">
+          <div class="panel-img">
+            <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&q=80&fm=jpg" alt="Hands holding a small plant and soil" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">06</span>
+            <h3>CANDOR Inventory & Sustainability Platform</h3>
+            <p>MVP mobile app with real-time inventory sync across 300+ products and a sustainability tracker for refillable jar and container reuse, cutting in-store operational overhead by roughly 70%.</p>
+            <div class="panel-tags"><span>Firebase</span><span>Mobile</span><span>Backend APIs</span><span>Databases</span></div>
+            <span class="panel-badge">CANDOR</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P6">
+          <div class="panel-img">
+            <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=900&q=80&fm=jpg" alt="Curved library shelves full of books" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">07</span>
+            <h3>Hudson River Foundation Research Database</h3>
+            <p>OCR pipeline that extracts and normalizes metadata from 1,000+ environmental research papers into a searchable database, improving retrieval efficiency by 82% for researchers and partners.</p>
+            <div class="panel-tags"><span>Python</span><span>OCR</span><span>Databases</span><span>Information Retrieval</span></div>
+            <span class="panel-badge">Hudson River Foundation</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P7">
+          <div class="panel-img">
+            <img src="https://images.unsplash.com/photo-1633167606207-d840b5070fc2?w=900&q=80&fm=jpg" alt="Glowing golden particle helix" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">08</span>
+            <h3>AttracTie</h3>
+            <p>Biodegradable hair ties designed around sustainable materials engineering — from material selection through prototype design for a consumer-ready product.</p>
+            <div class="panel-tags"><span>Sustainable Materials</span><span>Product Design</span><span>Prototyping</span></div>
+            <span class="panel-badge">Consumer Product</span>
+          </div>
+        </article>
+
+        <article class="project-panel" data-ref="P8">
+          <div class="panel-img">
+            <img src="images/endosens.jpeg" alt="Medical vials and glassware on a dark background" loading="lazy" />
+          </div>
+          <div class="panel-body">
+            <span class="panel-num">09</span>
+            <h3>EndoSens</h3>
+            <p>A medical sensing device for endoscopic and minimally invasive procedures — embedded electronics for sensor integration, firmware for real-time data acquisition, and iterative hardware prototyping.</p>
+            <div class="panel-tags"><span>Embedded Systems</span><span>Sensor Integration</span><span>Biomedical Devices</span><span>CAD</span></div>
+            <span class="panel-badge">Medical Device</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS — datasheet pinout figure -->
+  <section id="skills" data-num="04">
+    <div class="section-inner">
+      <div class="section-header" data-reveal>
+        <span class="section-tag">SEC 04 // PINOUT</span>
+        <h2>Skills, as a <em>pinout</em></h2>
+        <p class="skills-sub">Hover or tap a pin to probe it.
+          <span class="pin-legend">
+            <span class="lg lang">■ languages</span>
+            <span class="lg hw">■ hardware</span>
+            <span class="lg ml">■ ml & software</span>
+          </span>
+        </p>
+      </div>
+
+      <div class="pinout-fig" data-reveal>
+        <p class="fig-cap">Figure 4-1 · PRAMYA-2029 pin configuration — DIP-16, top view</p>
+
+        <div class="dip">
+          <div class="dip-side dip-left">
+            <button class="pin lang" data-detail="Daily driver — ML pipelines at Hayha Bots, research code for all 3 publications">
+              <span class="pin-label">Python</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin lang" data-detail="ESP32 firmware for the LED pacing system — timing control & BLE stack">
+              <span class="pin-label">C++</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin lang" data-detail="Atellica analyzer diagnostics at Siemens Healthineers — shipped to production">
+              <span class="pin-label">C#</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin lang" data-detail="Coursework + tooling — data structures & algorithms at Duke">
+              <span class="pin-label">Java</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin lang" data-detail="This site! Plus React front-ends and browser tooling">
+              <span class="pin-label">JS / HTML / CSS</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin lang" data-detail="Churn feature stores and analytics queries at Hayha Bots">
+              <span class="pin-label">SQL</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin ml" data-detail="86% accuracy / 88% ROC-AUC churn model — threshold tuning, EMA features">
+              <span class="pin-label">XGBoost / ML</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+            <button class="pin ml" data-detail="RoBERTa + VADER sentiment analysis across Discord-scale chat data">
+              <span class="pin-label">NLP · RoBERTa</span><span class="pin-lead"></span><span class="pin-stub"></span>
+            </button>
+          </div>
+
+          <div class="dip-body" id="skills-chip">
+            <span class="dip-notch"></span>
+            <span class="dip-dot"></span>
+            <div class="dip-nums dip-nums-left"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div>
+            <div class="dip-silk">
+              <div class="chip-name">PRAMYA-2029</div>
+              <div class="chip-sub">ECE+CS SoC</div>
+              <div class="chip-sub2">DUKE UNIVERSITY · CLASS OF '29</div>
+            </div>
+            <div class="dip-nums dip-nums-right"><i>16</i><i>15</i><i>14</i><i>13</i><i>12</i><i>11</i><i>10</i><i>9</i></div>
+          </div>
+
+          <div class="dip-side dip-right">
+            <button class="pin hw" data-detail="Signal-path & power thinking from Duke ECE labs + Serv audio bridge hardware">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">Circuit Design</span>
+            </button>
+            <button class="pin hw" data-detail="ESP32 firmware, BLE config interface, real-time LED timing — deployed at Duke Track">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">ESP32 / MCUs</span>
+            </button>
+            <button class="pin hw" data-detail="Raspberry Pi Compute + NXP i.MX system-on-modules for the AI drive-thru platform">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">Raspberry Pi / i.MX</span>
+            </button>
+            <button class="pin hw" data-detail="BLE profile design for multi-athlete pacing control from a single device">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">BLE / Wireless</span>
+            </button>
+            <button class="pin hw" data-detail="Enclosure design — CAD'd and 3D-printed the pacing system housing with integrated power">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">CAD / 3D Printing</span>
+            </button>
+            <button class="pin hw" data-detail="PoE-powered industrial audio interfaces for always-on deployment">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">PoE / Interfaces</span>
+            </button>
+            <button class="pin ml" data-detail="Agile team workflows at Siemens; Figma for interface mockups">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">Agile / Figma</span>
+            </button>
+            <button class="pin ml" data-detail="React front-ends wired to real data — dashboards and internal tools">
+              <span class="pin-stub"></span><span class="pin-lead"></span><span class="pin-label">React</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="probe depth-card" data-reveal>
+        <div class="probe-head">
+          <span class="probe-led"></span>
+          <span>PROBE READOUT</span>
+        </div>
+        <p id="probe-text">— hover a pin to probe it —</p>
+      </div>
+
+      <div class="datasheet depth-card" data-reveal>
+        <h4>§ Operating Conditions <span>(abridged datasheet)</span></h4>
+        <table>
+          <tr><td>Supply</td><td>1 chai + 2 coffees / day</td><td>nominal</td></tr>
+          <tr><td>Clock</td><td>9:00 – 01:00 EST</td><td>overclocks near deadlines</td></tr>
+          <tr><td>I/O</td><td>English · Telugu · Python · solder</td><td>full duplex</td></tr>
+          <tr><td>Ambient</td><td>Durham, NC / Marlboro, NJ</td><td>0–35 °C</td></tr>
+          <tr><td>Interests</td><td>dance · tennis · pickleball · fantasy football</td><td>active</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLICATIONS -->
+  <section id="publications" data-num="05">
+    <div class="section-inner">
+      <div class="section-header" data-reveal>
+        <span class="section-tag">SEC 05 // DATASHEETS</span>
+        <h2>Research I've <em>published</em></h2>
+      </div>
+      <div class="pub-list">
+        <div class="pub-row depth-card" data-ref="D1">
+          <span class="pub-index">i</span>
+          <div>
+            <h3>FNO Tsunami Flooding Simulation for Arbitrary Bathymetries, Shorelines, and Land Topographies</h3>
+            <p>Fourier Neural Operator–based flooding simulation generalizing across arbitrary coastal geometries.</p>
+          </div>
+        </div>
+        <div class="pub-row depth-card" data-ref="D2">
+          <span class="pub-index">ii</span>
+          <div>
+            <h3>Neural Network Prediction of Ocean Wave Behavior Using Frequency Domain Mapping</h3>
+            <p>Frequency-domain mapping approach to learning ocean wave dynamics with neural networks.</p>
+          </div>
+        </div>
+        <div class="pub-row depth-card" data-ref="D3">
+          <span class="pub-index">iii</span>
+          <div>
+            <h3>High Speed Neural Network Tsunami Wave Simulator with Multiple Adjustable Parameters</h3>
+            <p>Fast neural surrogate for tsunami wave simulation with tunable physical parameters.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="conf-log depth-card" data-reveal>
+        <h4>§ Conference Presentations <span>(selected)</span></h4>
+        <div class="conf-chips">
+          <span>MIT URTC <em>×2</em></span>
+          <span>OCEANS · Halifax</span>
+          <span>OCEANS · Gulf Coast</span>
+          <span>JMM · San Francisco</span>
+          <span>IEEE UMaine</span>
+          <span>+ others</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner contact-inner">
+      <div class="section-header" data-reveal>
+        <span class="section-tag">SEC 06 // UART TX</span>
+        <h2>Let's <em>connect</em></h2>
+      </div>
+      <p class="contact-sub" data-reveal>I'm currently seeking <strong>hardware and embedded internship</strong> opportunities — board bring-up, firmware, or test. I'd welcome the conversation.</p>
+
+      <div class="contact-actions" data-reveal>
+        <a class="icon-btn" href="https://github.com/pramya-surap" target="_blank" rel="noopener" aria-label="GitHub" data-magnetic>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span class="icon-btn-label">GitHub</span>
+        </a>
+        <a class="icon-btn" href="https://linkedin.com/in/pramya-surapaneni" target="_blank" rel="noopener" aria-label="LinkedIn" data-magnetic>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          <span class="icon-btn-label">LinkedIn</span>
+        </a>
+        <button class="icon-btn email-reveal" id="email-reveal" type="button" data-magnetic data-email="pramya.surapaneni@duke.edu">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span class="icon-btn-label email-reveal-text">Reveal Email</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Designed & built by Pramya Surapaneni · Duke University · <span class="mono">Class of 2029</span></p>
+  </footer>
+
+  <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
